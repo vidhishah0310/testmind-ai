@@ -1,0 +1,62 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --surface: 248 250 252;
+  --surface-elevated: 255 255 255;
+  --surface-muted: 241 245 249;
+  --border: 226 232 240;
+  --foreground: 15 23 42;
+  --foreground-muted: 71 85 105;
+  --accent: 14 165 233;
+  --accent-hover: 2 132 199;
+  --accent-soft: #e0f2fe;
+}
+
+.dark {
+  --surface: 11 17 32;
+  --surface-elevated: 17 24 39;
+  --surface-muted: 30 41 59;
+  --border: 38 50 70;
+  --foreground: 241 245 249;
+  --foreground-muted: 148 163 184;
+  --accent: 56 189 248;
+  --accent-hover: 14 165 233;
+  --accent-soft: rgba(56, 189, 248, 0.14);
+}
+
+@layer base {
+  body {
+    background-color: rgb(var(--surface));
+    color: rgb(var(--foreground));
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  button,
+  input,
+  textarea,
+  select {
+    font: inherit;
+  }
+}
+
+.input-field {
+  @apply w-full rounded-lg border border-border bg-surface px-3.5 py-2.5 text-sm text-foreground placeholder:text-foreground-muted/70 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25 transition;
+}
+
+.btn-primary {
+  @apply inline-flex items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2.5 text-sm font-medium text-slate-950 hover:bg-accent-hover disabled:opacity-50 disabled:cursor-not-allowed transition;
+}
+
+.btn-secondary {
+  @apply inline-flex items-center justify-center gap-2 rounded-lg border border-border bg-surface-elevated px-4 py-2.5 text-sm font-medium text-foreground hover:bg-surface-muted disabled:opacity-50 disabled:cursor-not-allowed transition;
+}
+
+.btn-danger {
+  @apply inline-flex items-center justify-center gap-2 rounded-lg bg-rose-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-rose-500 disabled:opacity-50 disabled:cursor-not-allowed transition;
+}
+
+.card {
+  @apply rounded-xl border border-border bg-surface-elevated;
+}
