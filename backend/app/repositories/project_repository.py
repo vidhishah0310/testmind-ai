@@ -10,6 +10,7 @@ from app.repositories.user_repository import parse_object_id
 
 class ProjectRepository:
     def __init__(self, db: Any) -> None:
+        self.db = db
         self.collection = db["projects"]
 
     async def create(self, owner_id: ObjectId, name: str, description: str, language: str) -> Dict[str, Any]:
@@ -80,9 +81,36 @@ class ProjectRepository:
             return_document=ReturnDocument.AFTER,
         )
 
+    async def increment_version_number(self, project_id: ObjectId, owner_id: ObjectId) -> Optional[int]:
+        doc = await self.collection.find_one_and_update(
+            {"_id": project_id, "owner_id": owner_id},
+            {
+                "$inc": {"latest_version_number": 1},
+                "$set": {"updated_at": datetime.now(timezone.utc)},
+            },
+            return_document=ReturnDocument.AFTER,
+        )
+        return int(doc["latest_version_number"]) if doc else None
+
+    async def increment_run_count(self, project_id: ObjectId, owner_id: ObjectId) -> None:
+        await self.collection.find_one_and_update(
+            {"_id": project_id, "owner_id": owner_id},
+            {
+                "$inc": {"run_count": 1},
+                "$set": {"updated_at": datetime.now(timezone.utc)},
+            },
+            return_document=ReturnDocument.AFTER,
+        )
+
     async def delete_for_owner(self, project_id: str, owner_id: ObjectId) -> bool:
         oid = parse_object_id(project_id)
         if oid is None:
             return False
         result = await self.collection.delete_one({"_id": oid, "owner_id": owner_id})
-        return result.deleted_count == 1
+        if result.deleted_count == 1:
+            await self.db["source_versions"].delete_many({"project_id": oid, "owner_id": owner_id})
+            await self.db["analysis_runs"].delete_many({"project_id": oid, "owner_id": owner_id})
+            await self.db["functions"].delete_many({"project_id": oid, "owner_id": owner_id})
+            await self.db["static_findings"].delete_many({"project_id": oid, "owner_id": owner_id})
+            return True
+        return False

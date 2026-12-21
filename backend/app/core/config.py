@@ -31,6 +31,14 @@ class Settings(BaseSettings):
     rate_limit_auth_login: str = "15/minute"
     rate_limit_enabled: bool = True
 
+    # Source ingestion & static analysis limits (Phase 2)
+    max_source_file_bytes: int = 1 * 1024 * 1024
+    max_upload_bytes: int = 5 * 1024 * 1024
+    max_uncompressed_bytes: int = 5 * 1024 * 1024
+    max_snapshot_files: int = 100
+    max_zip_compression_ratio: float = 50.0
+    static_analysis_timeout_seconds: int = 30
+
     log_level: str = "INFO"
 
     @field_validator("jwt_secret_key")

@@ -8,10 +8,14 @@ from app.core.config import Settings, get_settings
 from app.core.database import db_manager
 from app.core.errors import AppError
 from app.core.security import decode_access_token
+from app.repositories.analysis_repository import AnalysisRepository
 from app.repositories.project_repository import ProjectRepository
+from app.repositories.source_repository import SourceRepository
 from app.repositories.user_repository import UserRepository
+from app.services.analysis_service import AnalysisService
 from app.services.auth_service import AuthService
 from app.services.project_service import ProjectService
+from app.services.source_service import SourceService
 
 bearer_scheme = HTTPBearer(auto_error=False)
 
@@ -45,6 +49,32 @@ def get_project_service(
     projects: ProjectRepository = Depends(get_project_repository),
 ) -> ProjectService:
     return ProjectService(projects=projects)
+
+
+def get_source_repository(db: Any = Depends(get_db)) -> SourceRepository:
+    return SourceRepository(db)
+
+
+def get_analysis_repository(db: Any = Depends(get_db)) -> AnalysisRepository:
+    return AnalysisRepository(db)
+
+
+def get_analysis_service(
+    projects: ProjectRepository = Depends(get_project_repository),
+    sources: SourceRepository = Depends(get_source_repository),
+    analyses: AnalysisRepository = Depends(get_analysis_repository),
+    settings: Settings = Depends(get_settings),
+) -> AnalysisService:
+    return AnalysisService(projects=projects, sources=sources, analyses=analyses, settings=settings)
+
+
+def get_source_service(
+    projects: ProjectRepository = Depends(get_project_repository),
+    sources: SourceRepository = Depends(get_source_repository),
+    analyses: AnalysisService = Depends(get_analysis_service),
+    settings: Settings = Depends(get_settings),
+) -> SourceService:
+    return SourceService(projects=projects, sources=sources, analyses=analyses, settings=settings)
 
 
 async def get_current_user(

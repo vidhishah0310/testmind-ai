@@ -38,6 +38,18 @@ backend/app/
 4. **Prompt Injection Defense (Phase 3+):** Uploaded code, comments, and docstrings are delimited as untrusted data and never granted instruction authority.
 5. **Immutable Source History (Phase 2+):** Source snapshots are append-only; self-healing patches (Phase 7) always target working copies and require explicit human approval.
 
+## Phase 2 Source Intelligence Pipeline
+```text
+backend/app/analysis/
+├── base.py           # Extensible CodeAnalyzer Protocol & normalized dataclasses
+├── registry.py       # Language dispatch (Python AST today; Tree-sitter pluggable later)
+├── ingestion.py      # Safe file/ZIP/paste validation (path traversal, symlink, zip-bomb, UTF-8)
+├── python_ast.py     # AST extraction (functions, classes, imports, complexity, syntax errors)
+└── static_runner.py  # Isolated temp-dir subprocess runner (Ruff, Bandit, optional Semgrep)
+```
+- **Safety:** Uploaded code is never imported or executed on FastAPI. Ruff and Bandit run with `shell=False`, sanitized environment variables (no DB/JWT/API secrets), explicit timeouts, and disposable temp directories cleaned up automatically.
+- **Honesty:** Optional Semgrep availability is probed via `shutil.which("semgrep")`; if unavailable, `tool_statuses` records `"unavailable"` without simulating findings.
+
 ## Request / Error Envelope
 Every HTTP response includes an `X-Correlation-ID` header. Errors follow a consistent JSON structure:
 ```json

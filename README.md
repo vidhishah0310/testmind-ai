@@ -11,7 +11,7 @@ TestMind AI is a full-stack software testing laboratory designed to ingest Pytho
 - [x] Secure authentication (`POST /api/v1/auth/register`, `POST /api/v1/auth/login`, `GET /api/v1/auth/me`) using direct `bcrypt` hashing and `PyJWT`
 - [x] Project management CRUD (`POST/GET/PATCH/DELETE /api/v1/projects`) with strict owner isolation, search, and pagination
 - [x] React + TypeScript + Vite + Tailwind CSS frontend with dark/light theme, landing page, auth flows, dashboard, project workspace, and settings
-- [ ] Phase 2: Source ingestion, immutable source snapshots, Python AST & Ruff/Bandit static analysis
+- [x] Phase 2: Source ingestion (`.py` / `.zip` / paste), safe archive validation, immutable `source_versions`, Python AST parser, Ruff & Bandit static analysis (optional Semgrep reported honestly), and Monaco Editor viewer/workspace
 - [ ] Phase 3: Provider-neutral AI test generation & validation
 - [ ] Phase 4: Isolated Docker execution worker & pytest runner
 - [ ] Phase 5: Coverage, mutation testing, & evidence-based defect intelligence

@@ -1,9 +1,17 @@
 import type {
+  AnalysisRunSummary,
   ApiErrorDetail,
   AuthTokenResponse,
+  DetectionSource,
   HealthResponse,
   Project,
   ProjectListResponse,
+  RunSymbolsResponse,
+  SeverityLevel,
+  SourceFileContent,
+  SourceIngestionResponse,
+  SourceVersion,
+  StaticFindingsListResponse,
   User,
 } from "../types/api";
 
@@ -49,7 +57,8 @@ export function setStoredToken(token: string | null): void {
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const token = getStoredToken();
   const headers = new Headers(init.headers);
-  if (init.body && !headers.has("Content-Type")) {
+  const isFormData = init.body instanceof FormData;
+  if (init.body && !isFormData && !headers.has("Content-Type")) {
     headers.set("Content-Type", "application/json");
   }
   if (token) {
@@ -130,4 +139,79 @@ export const api = {
     request<void>(`/projects/${projectId}`, {
       method: "DELETE",
     }),
+
+  // --- Phase 2: Source Ingestion & Static Analysis ---
+
+  uploadSource: (
+    projectId: string,
+    files: File[],
+    options: { label?: string; autoAnalyze?: boolean } = {}
+  ) => {
+    const form = new FormData();
+    files.forEach((f) => form.append("files", f));
+    form.append("label", options.label ?? "");
+    form.append("auto_analyze", String(options.autoAnalyze ?? true));
+    return request<SourceIngestionResponse>(`/projects/${projectId}/upload`, {
+      method: "POST",
+      body: form,
+    });
+  },
+
+  pasteSource: (
+    projectId: string,
+    data: { filename: string; content: string; label?: string; auto_analyze?: boolean }
+  ) =>
+    request<SourceIngestionResponse>(`/projects/${projectId}/source/paste`, {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+
+  listVersions: (projectId: string) =>
+    request<SourceVersion[]>(`/projects/${projectId}/versions`),
+
+  getVersionFile: (projectId: string, versionId: string, path: string) => {
+    const qs = new URLSearchParams({ path });
+    return request<SourceFileContent>(
+      `/projects/${projectId}/versions/${versionId}/file?${qs.toString()}`
+    );
+  },
+
+  analyzeProject: (projectId: string, sourceVersionId?: string) =>
+    request<AnalysisRunSummary>(`/projects/${projectId}/analyze`, {
+      method: "POST",
+      body: JSON.stringify({ source_version_id: sourceVersionId ?? null }),
+    }),
+
+  listProjectRuns: (projectId: string) =>
+    request<AnalysisRunSummary[]>(`/projects/${projectId}/runs`),
+
+  getRunSymbols: (runId: string, params: { filePath?: string; search?: string } = {}) => {
+    const qs = new URLSearchParams();
+    if (params.filePath) qs.set("file_path", params.filePath);
+    if (params.search?.trim()) qs.set("search", params.search.trim());
+    const suffix = qs.toString() ? `?${qs.toString()}` : "";
+    return request<RunSymbolsResponse>(`/runs/${runId}/symbols${suffix}`);
+  },
+
+  getRunFindings: (
+    runId: string,
+    params: {
+      detectionSource?: DetectionSource | "";
+      severity?: SeverityLevel | "";
+      filePath?: string;
+      search?: string;
+      page?: number;
+      pageSize?: number;
+    } = {}
+  ) => {
+    const qs = new URLSearchParams();
+    if (params.detectionSource) qs.set("detection_source", params.detectionSource);
+    if (params.severity) qs.set("severity", params.severity);
+    if (params.filePath) qs.set("file_path", params.filePath);
+    if (params.search?.trim()) qs.set("search", params.search.trim());
+    if (params.page) qs.set("page", String(params.page));
+    if (params.pageSize) qs.set("page_size", String(params.pageSize));
+    const suffix = qs.toString() ? `?${qs.toString()}` : "";
+    return request<StaticFindingsListResponse>(`/runs/${runId}/findings${suffix}`);
+  },
 };

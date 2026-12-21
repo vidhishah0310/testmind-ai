@@ -44,6 +44,36 @@ class DatabaseManager:
             unique=True,
             name="ux_projects_owner_name",
         )
+        # Phase 2 collections: immutable source snapshots, analysis runs, symbols, static findings
+        await db["source_versions"].create_index(
+            [("project_id", ASCENDING), ("version_number", DESCENDING)],
+            unique=True,
+            name="ux_source_versions_project_version",
+        )
+        await db["source_versions"].create_index(
+            [("owner_id", ASCENDING), ("project_id", ASCENDING), ("created_at", DESCENDING)],
+            name="ix_source_versions_owner_project_created",
+        )
+        await db["analysis_runs"].create_index(
+            [("owner_id", ASCENDING), ("project_id", ASCENDING), ("created_at", DESCENDING)],
+            name="ix_analysis_runs_owner_project_created",
+        )
+        await db["analysis_runs"].create_index(
+            [("source_version_id", ASCENDING), ("created_at", DESCENDING)],
+            name="ix_analysis_runs_version_created",
+        )
+        await db["functions"].create_index(
+            [("analysis_run_id", ASCENDING), ("file_path", ASCENDING), ("start_line", ASCENDING)],
+            name="ix_functions_run_file_line",
+        )
+        await db["static_findings"].create_index(
+            [("analysis_run_id", ASCENDING), ("severity", ASCENDING), ("detection_source", ASCENDING)],
+            name="ix_static_findings_run_sev_source",
+        )
+        await db["static_findings"].create_index(
+            [("analysis_run_id", ASCENDING), ("file_path", ASCENDING), ("line", ASCENDING)],
+            name="ix_static_findings_run_file_line",
+        )
 
     async def ping(self) -> bool:
         if self.db is None:
