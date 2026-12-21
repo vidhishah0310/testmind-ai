@@ -17,7 +17,7 @@ class Settings(BaseSettings):
     app_env: str = "development"
     app_debug: bool = False
     api_v1_prefix: str = "/api/v1"
-    cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
+    cors_origins: str = "http://localhost:5180,http://127.0.0.1:5180,http://localhost:5174,http://127.0.0.1:5174,http://localhost:5173,http://127.0.0.1:5173"
 
     mongodb_uri: str = "mongodb://localhost:27017"
     mongodb_db_name: str = "testmind_ai"

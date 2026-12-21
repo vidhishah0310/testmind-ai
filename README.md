@@ -32,7 +32,7 @@ python -m venv .venv
 pip install -r requirements.txt -r requirements-dev.txt
 Copy-Item ..\.env.example .\.env
 # Edit .env with your MONGODB_URI and a strong JWT_SECRET_KEY
-uvicorn app.main:app --reload --port 8000
+uvicorn app.main:app --reload --port 8010
 ```
 
 ### Frontend
