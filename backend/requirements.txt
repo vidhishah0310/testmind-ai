@@ -12,3 +12,7 @@ slowapi==0.1.9
 python-multipart==0.0.19
 ruff==0.17.8
 bandit==1.9.4
+openai==2.54.0
+google-genai==2.12.1
+httpx==0.28.1
+tenacity==9.1.4

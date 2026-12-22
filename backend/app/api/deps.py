@@ -4,6 +4,7 @@ from fastapi import Depends, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 import jwt
 
+from app.ai.providers import ProviderRegistry
 from app.core.config import Settings, get_settings
 from app.core.database import db_manager
 from app.core.errors import AppError
@@ -11,11 +12,13 @@ from app.core.security import decode_access_token
 from app.repositories.analysis_repository import AnalysisRepository
 from app.repositories.project_repository import ProjectRepository
 from app.repositories.source_repository import SourceRepository
+from app.repositories.test_generation_repository import TestGenerationRepository
 from app.repositories.user_repository import UserRepository
 from app.services.analysis_service import AnalysisService
 from app.services.auth_service import AuthService
 from app.services.project_service import ProjectService
 from app.services.source_service import SourceService
+from app.services.test_generation_service import TestGenerationService
 
 bearer_scheme = HTTPBearer(auto_error=False)
 
@@ -75,6 +78,32 @@ def get_source_service(
     settings: Settings = Depends(get_settings),
 ) -> SourceService:
     return SourceService(projects=projects, sources=sources, analyses=analyses, settings=settings)
+
+
+def get_test_generation_repository(db: Any = Depends(get_db)) -> TestGenerationRepository:
+    return TestGenerationRepository(db)
+
+
+def get_provider_registry(settings: Settings = Depends(get_settings)) -> ProviderRegistry:
+    return ProviderRegistry(settings=settings)
+
+
+def get_test_generation_service(
+    projects: ProjectRepository = Depends(get_project_repository),
+    sources: SourceRepository = Depends(get_source_repository),
+    analyses: AnalysisRepository = Depends(get_analysis_repository),
+    test_gens: TestGenerationRepository = Depends(get_test_generation_repository),
+    registry: ProviderRegistry = Depends(get_provider_registry),
+    settings: Settings = Depends(get_settings),
+) -> TestGenerationService:
+    return TestGenerationService(
+        projects=projects,
+        sources=sources,
+        analyses=analyses,
+        test_gens=test_gens,
+        registry=registry,
+        settings=settings,
+    )
 
 
 async def get_current_user(

@@ -112,5 +112,7 @@ class ProjectRepository:
             await self.db["analysis_runs"].delete_many({"project_id": oid, "owner_id": owner_id})
             await self.db["functions"].delete_many({"project_id": oid, "owner_id": owner_id})
             await self.db["static_findings"].delete_many({"project_id": oid, "owner_id": owner_id})
+            await self.db["test_generation_runs"].delete_many({"project_id": oid, "owner_id": owner_id})
+            await self.db["generated_tests"].delete_many({"project_id": oid, "owner_id": owner_id})
             return True
         return False

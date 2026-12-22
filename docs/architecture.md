@@ -50,6 +50,19 @@ backend/app/analysis/
 - **Safety:** Uploaded code is never imported or executed on FastAPI. Ruff and Bandit run with `shell=False`, sanitized environment variables (no DB/JWT/API secrets), explicit timeouts, and disposable temp directories cleaned up automatically.
 - **Honesty:** Optional Semgrep availability is probed via `shutil.which("semgrep")`; if unavailable, `tool_statuses` records `"unavailable"` without simulating findings.
 
+## Phase 3 AI Test Generation & Validation Pipeline
+```text
+backend/app/ai/
+├── base.py       # Provider protocol, 10 canonical categories, honest cost estimator, provenance constants
+├── prompts.py    # Nonce-delimited untrusted-data fences, prompt-injection scanner, behavioral spec separation
+├── providers.py  # OpenAI & Google Gemini adapters with tenacity transient retries & zero silent mock fallbacks
+└── validator.py  # AST-only JSON extraction, syntax/assertion/duplicate/safety validator & pytest suite assembler
+```
+- **Zero Execution Boundary:** Generated tests are strictly parsed with `ast.parse` and inspected statically; they are **never** imported, `eval`'d, `exec`'d, or executed inside FastAPI.
+- **Provenance Separation:** Every run and candidate carries `provenance: "AI_GENERATED"` and is labeled unexecuted until Phase 4 isolated Docker execution.
+- **Reproducibility & Honesty:** Prompts and optional separate behavioral specs are hashed (`SHA-256`). Token counts, latency, retries, prompt-injection signals, and `FAILED` runs are persisted honestly; estimated USD cost returns `None` for unknown models instead of fabricating values.
+- **Human Approval Workflow:** Individual candidates support `PENDING` / `APPROVED` / `REJECTED` toggling, dynamically rebuilding the approved-only `pytest` suite.
+
 ## Request / Error Envelope
 Every HTTP response includes an `X-Correlation-ID` header. Errors follow a consistent JSON structure:
 ```json

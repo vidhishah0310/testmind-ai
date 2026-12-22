@@ -4,7 +4,7 @@
 
 TestMind AI is a full-stack software testing laboratory designed to ingest Python source code, analyze it statically, generate and validate test cases using AI, execute tests in an isolated container environment, measure coverage and mutation scores, support feedback-driven test improvement and human-approved AI-assisted self-healing, and run reproducible comparative research experiments.
 
-## Current Status — Phase 1: Foundation
+## Current Status — Phase 3: AI Test Generation & Validation
 
 - [x] Repository layout, Git versioning, environment configuration, and architecture docs
 - [x] FastAPI modular monolith backend (`/api/v1`) with MongoDB (Motor), structured logging + correlation IDs, standardized errors, rate limiting
@@ -12,7 +12,7 @@ TestMind AI is a full-stack software testing laboratory designed to ingest Pytho
 - [x] Project management CRUD (`POST/GET/PATCH/DELETE /api/v1/projects`) with strict owner isolation, search, and pagination
 - [x] React + TypeScript + Vite + Tailwind CSS frontend with dark/light theme, landing page, auth flows, dashboard, project workspace, and settings
 - [x] Phase 2: Source ingestion (`.py` / `.zip` / paste), safe archive validation, immutable `source_versions`, Python AST parser, Ruff & Bandit static analysis (optional Semgrep reported honestly), and Monaco Editor viewer/workspace
-- [ ] Phase 3: Provider-neutral AI test generation & validation
+- [x] Phase 3: Provider-neutral AI test generation (OpenAI & Google Gemini), nonce-delimited prompt-injection defense, AST-only validation & static safety warnings, human approval workflow, and AI Test Studio UI
 - [ ] Phase 4: Isolated Docker execution worker & pytest runner
 - [ ] Phase 5: Coverage, mutation testing, & evidence-based defect intelligence
 - [ ] Phase 6: Feedback-driven iterative test improvement

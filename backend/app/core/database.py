@@ -74,6 +74,23 @@ class DatabaseManager:
             [("analysis_run_id", ASCENDING), ("file_path", ASCENDING), ("line", ASCENDING)],
             name="ix_static_findings_run_file_line",
         )
+        # Phase 3 collections: AI test generation runs & candidate tests
+        await db["test_generation_runs"].create_index(
+            [("owner_id", ASCENDING), ("project_id", ASCENDING), ("created_at", DESCENDING)],
+            name="ix_test_gen_runs_owner_project_created",
+        )
+        await db["test_generation_runs"].create_index(
+            [("source_version_id", ASCENDING), ("created_at", DESCENDING)],
+            name="ix_test_gen_runs_version_created",
+        )
+        await db["generated_tests"].create_index(
+            [("generation_run_id", ASCENDING), ("name", ASCENDING)],
+            name="ix_generated_tests_run_name",
+        )
+        await db["generated_tests"].create_index(
+            [("owner_id", ASCENDING), ("project_id", ASCENDING), ("approval_status", ASCENDING)],
+            name="ix_generated_tests_owner_project_approval",
+        )
 
     async def ping(self) -> bool:
         if self.db is None:

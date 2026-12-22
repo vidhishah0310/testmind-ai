@@ -163,7 +163,15 @@ class FakeCollection:
                     for k, delta in update["$inc"].items():
                         after[k] = after.get(k, 0) + delta
                 if "$set" in update:
-                    after.update(copy.deepcopy(update["$set"]))
+                    for key, val in update["$set"].items():
+                        if "." in key:
+                            parent_key, child_key = key.split(".", 1)
+                            if isinstance(after.get(parent_key), dict):
+                                after[parent_key][child_key] = copy.deepcopy(val)
+                            else:
+                                after[parent_key] = {child_key: copy.deepcopy(val)}
+                        else:
+                            after[key] = copy.deepcopy(val)
                 self._check_unique(after, exclude_id=doc["_id"])
                 self._docs[idx] = after
                 return copy.deepcopy(after if return_document == ReturnDocument.AFTER else before)

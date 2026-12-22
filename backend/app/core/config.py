@@ -39,6 +39,17 @@ class Settings(BaseSettings):
     max_zip_compression_ratio: float = 50.0
     static_analysis_timeout_seconds: int = 30
 
+    # AI test generation settings (Phase 3)
+    openai_api_key: str = ""
+    gemini_api_key: str = ""
+    llm_default_provider: str = ""
+    llm_default_model: str = ""
+    llm_timeout_seconds: int = 60
+    llm_max_retries: int = 2
+    llm_max_source_chars: int = 24000
+    llm_max_tokens: int = 4096
+    llm_rate_limit_generate: str = "10/minute"
+
     log_level: str = "INFO"
 
     @field_validator("jwt_secret_key")

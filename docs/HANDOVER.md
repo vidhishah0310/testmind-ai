@@ -63,6 +63,8 @@
 | `7a082e7` (`phase-1-foundation`) | FastAPI core, MongoDB/Motor, bcrypt+PyJWT auth, project CRUD, ownership isolation, rate limiting, React+TS+Vite+Tailwind UI, 6 backend tests, docs |
 | `b02bc0e` | Dedicated local ports `8010` (backend) / `5180` (frontend) via Vite `loadEnv` + updated CORS defaults |
 | `1eb8748` (`phase-2-source-intelligence`) | Safe `.py`/`.zip`/paste ingestion, immutable `source_versions` (SHA-256), extensible Python AST parser, isolated Ruff/Bandit runner, honest Semgrep `unavailable`, Monaco Editor tabs, 18 backend tests |
+| `a006e6c` | Added cross-machine `docs/HANDOVER.md` |
+| *HEAD* (`phase-3-ai-test-generation`) | Provider-neutral AI test generation (OpenAI & Gemini), nonce-delimited prompt-injection defense, AST-only safety/syntax/assertion validator, approval workflow, AI Test Studio tab, 23 backend tests |
 
 ---
 
@@ -87,25 +89,17 @@
 
 ---
 
-## 6. Important Note About In-Progress Phase 3 (Home PC Only)
-
-> **Not pushed to GitHub yet!** The Home PC currently has **local uncommitted Phase 3 backend files**:
-> - Modified: `.env.example`, `backend/app/api/deps.py`, `backend/app/api/v1/router.py`, `backend/app/core/config.py`, `backend/app/core/database.py`, `backend/app/repositories/project_repository.py`, `backend/requirements.txt`
-> - New: `backend/app/ai/{__init__,base,prompts,providers,validator}.py`, `backend/app/api/v1/test_generation.py`, `backend/app/repositories/test_generation_repository.py`, `backend/app/schemas/test_generation.py`, `backend/app/services/test_generation_service.py`, `backend/tests/test_test_generation.py`
-
-### Exact Known Issue in Phase 3 Before Running Tests
-In `backend/tests/test_test_generation.py`, line 21 currently has:
-```python
-from tests.conftest import FakeDatabase
-```
-On Windows with a global `tests` package in `site-packages`, that resolved to the wrong module (`ImportError: cannot import name 'FakeDatabase'`). Fix it by importing directly from `conftest` (or extracting `FakeDatabase` into a dedicated `backend/tests/fakes.py` helper module).
-
-### Remaining Steps to Finish Phase 3
-1. Fix the `FakeDatabase` import in `backend/tests/test_test_generation.py` and run `python -m pytest -c backend/pytest.ini backend/tests -v`.
-2. Build `TestGenerationTab.tsx` (AI Test Studio tab in `ProjectWorkspacePage.tsx`): provider availability badges (`/api/v1/ai/providers`), model input, file/AST symbol target selection, 10 category chips, optional behavioral spec textarea, `AI_GENERATED` provenance banner, token/cost/retry/injection-flag metadata, candidate approval toggle (`PATCH /api/v1/generated-tests/{id}/approval`), and assembled `pytest` Monaco viewer with Copy/Download.
-3. Update `frontend/src/types/api.ts`, `frontend/src/lib/api.ts`, `README.md`, `docs/architecture.md`, and `docs/database.md`.
-4. Run full backend pytest + Ruff check + `npm --prefix frontend run build`.
-5. Commit and tag `phase-3-ai-test-generation`, then push to GitHub.
+## 6. Phase 3 — AI Test Generation & Validation (`phase-3-ai-test-generation`)
+- **Backend:**
+  - `app/ai/{__init__,base,prompts,providers,validator}.py`
+  - `app/schemas/test_generation.py`, `app/repositories/test_generation_repository.py`, `app/services/test_generation_service.py`, `app/api/v1/test_generation.py`
+  - Endpoints: `GET /api/v1/ai/providers`, `POST /api/v1/projects/{id}/tests/generate`, `GET /api/v1/projects/{id}/test-runs`, `GET /api/v1/test-runs/{run_id}`, `PATCH /api/v1/generated-tests/{test_id}/approval`
+  - Non-negotiables enforced: zero execution on FastAPI (AST-only validation), `AI_GENERATED` provenance separation, nonce-delimited untrusted-data fences + transparent `prompt_injection_flags`, honest cost estimation (`None` for unknown models), preserved `FAILED` runs, cascade deletion on project delete, and strict owner isolation (`404`).
+- **Frontend:**
+  - `frontend/src/components/workspace/TestGenerationTab.tsx` wired into `ProjectWorkspacePage.tsx` as **AI Test Studio** tab.
+  - Updated `frontend/src/types/api.ts`, `frontend/src/lib/api.ts`.
+- **Verified:** `23 passed in 9.85s` (pytest), `ruff check --select E9,F63,F7,F82` passed, `npm.cmd --prefix frontend run build` passed.
+- **Note on Phase 4 prerequisite:** Docker Desktop is **not installed** on this machine yet; it must be installed and running before live Phase 4 container execution tests can run.
 
 ---
 

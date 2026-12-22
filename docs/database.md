@@ -44,8 +44,15 @@ Primary database: **MongoDB** (Atlas Free M0 recommended for seamless Home/Offic
 - `functions` — extracted AST function/method records (`signature`, `parameters`, `return_annotation`, `decorators`, `docstring`, `start_line`, `end_line`, `loc`, `cyclomatic_complexity`, `max_nesting_depth`, `calls`).
 - `static_findings` — deterministic static findings (`finding_id`, `file_path`, `line`, `severity`, `raw_severity`, `detection_source`, `rule_id`, `description`, `evidence`, `suggested_remediation`, `provenance: "STATIC_ANALYSIS"`).
 
+## Phase 3 Collections
+- `test_generation_runs` — batch metadata per AI generation attempt (`owner_id`, `project_id`, `source_version_id`, `version_number`, `provider`, `model`, `status`: `COMPLETED`/`FAILED`, `provenance: "AI_GENERATED"`, `target_files[]`, `target_symbols[]`, `categories[]`, `max_tests`, `behavioral_spec_present`, `behavioral_spec`, `spec_sha256`, `prompt_sha256`, `prompt_injection_flags[]`, `summary`, `usage` with tokens + optional estimated USD cost, `latency_ms`, `retry_count`, `finish_reason`, `imports[]`, `import_warnings[]`, `fixtures`, `fixtures_valid`, `fixtures_warnings[]`, `assembled_code`, `validation_summary`, `error_code`, `error_message`, `created_at`, `completed_at`).
+  - Indexes: `ix_test_gen_runs_owner_project_created`, `ix_test_gen_runs_version_created`.
+- `generated_tests` — individual candidate test documents (`generation_run_id`, `owner_id`, `project_id`, `source_version_id`, `name`, `category`, `original_category`, `target_file`, `target_symbol`, `description`, `assertions_summary`, `confidence_note`, `code`, `syntax_valid`, `has_assertions`, `assertion_count`, `safety_warnings[]`, `validation_issues[]`, `validation_status`: `VALID`/`VALID_WITH_WARNINGS`/`INVALID`, `approval_status`: `PENDING`/`APPROVED`/`REJECTED`, `provenance: "AI_GENERATED"`, `approved_at`, `created_at`, `updated_at`).
+  - Indexes: `ix_generated_tests_run_name`, `ix_generated_tests_owner_project_approval`.
+
+Cascade delete on project deletion removes `source_versions`, `analysis_runs`, `functions`, `static_findings`, `test_generation_runs`, and `generated_tests`.
+
 ## Planned Collections (Subsequent Phases)
-- **Phase 3:** `generated_tests`
 - **Phase 4:** `test_results`, `execution_logs`
 - **Phase 5:** `mutation_results`, `defects`
 - **Phase 7:** `patches`

@@ -11,6 +11,7 @@ import {
   Loader2,
   Pencil,
   ShieldAlert,
+  Sparkles,
   Trash2,
   Upload,
 } from "lucide-react";
@@ -18,14 +19,14 @@ import { ConfirmDialog } from "../components/ConfirmDialog";
 import { ProjectFormModal } from "../components/ProjectFormModal";
 import { SourceViewerTab } from "../components/workspace/SourceViewerTab";
 import { StaticAnalysisTab } from "../components/workspace/StaticAnalysisTab";
+import { TestGenerationTab } from "../components/workspace/TestGenerationTab";
 import { UploadSourceTab } from "../components/workspace/UploadSourceTab";
 import { api, ApiClientError } from "../lib/api";
 import type { SourceIngestionResponse } from "../types/api";
 
-type WorkspaceTab = "overview" | "upload" | "viewer" | "analysis";
+type WorkspaceTab = "overview" | "upload" | "viewer" | "analysis" | "ai-tests";
 
 const UPCOMING_STAGES = [
-  { phase: "Phase 3", label: "AI-Powered Test Generation & Validation" },
   { phase: "Phase 4", label: "Isolated Docker Execution Engine & pytest Runner" },
   { phase: "Phase 5", label: "Coverage, Mutation Testing & Defect Intelligence" },
   { phase: "Phase 6", label: "Feedback-Driven Test Improvement Loop" },
@@ -41,7 +42,9 @@ export function ProjectWorkspacePage() {
 
   const rawTab = searchParams.get("tab") as WorkspaceTab | null;
   const activeTab: WorkspaceTab =
-    rawTab && ["overview", "upload", "viewer", "analysis"].includes(rawTab) ? rawTab : "overview";
+    rawTab && ["overview", "upload", "viewer", "analysis", "ai-tests"].includes(rawTab)
+      ? rawTab
+      : "overview";
 
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -168,6 +171,7 @@ export function ProjectWorkspacePage() {
     { id: "upload", label: "Upload Source", icon: Upload },
     { id: "viewer", label: `Source Viewer (${versions.length})`, icon: Code2 },
     { id: "analysis", label: `Static Analysis (${runs.length})`, icon: ShieldAlert },
+    { id: "ai-tests", label: "AI Test Studio", icon: Sparkles },
   ];
 
   return (
@@ -301,16 +305,22 @@ export function ProjectWorkspacePage() {
 
           <div className="card flex flex-wrap items-center justify-between gap-4 p-6">
             <div>
-              <h2 className="text-base font-semibold">Source Intelligence (Phase 2 Active)</h2>
+              <h2 className="text-base font-semibold">AI Test Studio (Phase 3 Active)</h2>
               <p className="mt-1 text-sm text-foreground-muted">
-                Upload `.py` files, safe `.zip` archives, or paste code directly in Monaco Editor to
-                create immutable snapshots and run AST + Ruff + Bandit analysis.
+                Generate provider-neutral pytest candidates (OpenAI / Gemini) with prompt-injection
+                defenses, AST safety validation, and human approval tracking.
               </p>
             </div>
-            <button type="button" className="btn-primary" onClick={() => setTab("upload")}>
-              <Upload className="h-4 w-4" />
-              Upload Source Code
-            </button>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" className="btn-secondary" onClick={() => setTab("upload")}>
+                <Upload className="h-4 w-4" />
+                Upload Source
+              </button>
+              <button type="button" className="btn-primary" onClick={() => setTab("ai-tests")}>
+                <Sparkles className="h-4 w-4" />
+                Open AI Test Studio
+              </button>
+            </div>
           </div>
 
           <div className="card p-6">
@@ -356,6 +366,10 @@ export function ProjectWorkspacePage() {
           onSelectRun={setSelectedRunId}
           onOpenInViewer={handleOpenInViewer}
         />
+      )}
+
+      {activeTab === "ai-tests" && (
+        <TestGenerationTab projectId={projectId} versions={versions} runs={runs} />
       )}
 
       <ProjectFormModal

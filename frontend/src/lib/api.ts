@@ -3,15 +3,21 @@ import type {
   ApiErrorDetail,
   AuthTokenResponse,
   DetectionSource,
+  GenerateTestsRequest,
   HealthResponse,
   Project,
   ProjectListResponse,
+  ProvidersListResponse,
   RunSymbolsResponse,
   SeverityLevel,
   SourceFileContent,
   SourceIngestionResponse,
   SourceVersion,
   StaticFindingsListResponse,
+  TestApprovalStatus,
+  TestGenerationRunDetail,
+  TestGenerationRunSummary,
+  UpdateTestApprovalResponse,
   User,
 } from "../types/api";
 
@@ -214,4 +220,26 @@ export const api = {
     const suffix = qs.toString() ? `?${qs.toString()}` : "";
     return request<StaticFindingsListResponse>(`/runs/${runId}/findings${suffix}`);
   },
+
+  // --- Phase 3: AI Test Generation & Validation ---
+
+  listAIProviders: () => request<ProvidersListResponse>("/ai/providers"),
+
+  generateTests: (projectId: string, payload: GenerateTestsRequest) =>
+    request<TestGenerationRunDetail>(`/projects/${projectId}/tests/generate`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  listTestGenerationRuns: (projectId: string) =>
+    request<TestGenerationRunSummary[]>(`/projects/${projectId}/test-runs`),
+
+  getTestGenerationRun: (runId: string) =>
+    request<TestGenerationRunDetail>(`/test-runs/${runId}`),
+
+  updateTestApproval: (testId: string, approvalStatus: TestApprovalStatus) =>
+    request<UpdateTestApprovalResponse>(`/generated-tests/${testId}/approval`, {
+      method: "PATCH",
+      body: JSON.stringify({ approval_status: approvalStatus }),
+    }),
 };

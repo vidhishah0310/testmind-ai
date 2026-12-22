@@ -225,3 +225,150 @@ export interface StaticFindingsListResponse {
   items: StaticFinding[];
   meta: PaginationMeta;
 }
+
+// --- Phase 3: AI Test Generation & Validation ---
+
+export type AIProviderName = "openai" | "gemini";
+export type TestApprovalStatus = "PENDING" | "APPROVED" | "REJECTED";
+export type TestValidationStatus = "VALID" | "VALID_WITH_WARNINGS" | "INVALID";
+
+export type TestCategory =
+  | "happy_path"
+  | "boundary"
+  | "edge_case"
+  | "invalid_input"
+  | "exception_handling"
+  | "null_empty"
+  | "state_transition"
+  | "security_negative"
+  | "regression"
+  | "integration_mocked";
+
+export interface ProviderInfo {
+  name: AIProviderName;
+  display_name: string;
+  configured: boolean;
+  available: boolean;
+  default_model: string;
+  reason: string | null;
+}
+
+export interface ProvidersListResponse {
+  default_provider: string | null;
+  providers: ProviderInfo[];
+  categories: TestCategory[];
+  category_descriptions: Record<string, string>;
+}
+
+export interface GenerateTestsRequest {
+  provider?: AIProviderName;
+  model?: string;
+  source_version_id?: string;
+  file_paths?: string[];
+  symbol_ids?: string[];
+  categories: TestCategory[];
+  max_tests: number;
+  behavioral_spec?: string;
+  additional_context?: string;
+}
+
+export interface GeneratedTestItem {
+  id: string;
+  generation_run_id: string;
+  project_id: string;
+  source_version_id: string;
+  name: string;
+  category: TestCategory;
+  original_category: string;
+  target_file: string;
+  target_symbol: string;
+  description: string;
+  assertions_summary: string;
+  confidence_note: string;
+  code: string;
+  syntax_valid: boolean;
+  has_assertions: boolean;
+  assertion_count: number;
+  safety_warnings: string[];
+  validation_issues: string[];
+  validation_status: TestValidationStatus;
+  approval_status: TestApprovalStatus;
+  provenance: "AI_GENERATED";
+  approved_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface TestValidationSummary {
+  total_candidates: number;
+  valid_count: number;
+  warning_count: number;
+  invalid_count: number;
+  has_assertion_count: number;
+  safety_warning_count: number;
+  approved_count: number;
+  rejected_count: number;
+  pending_count: number;
+  parse_repair_applied: boolean;
+  assembled_syntax_valid: boolean;
+  assembled_syntax_error: string | null;
+  raw_parse_error: string | null;
+}
+
+export interface LLMUsage {
+  prompt_tokens: number | null;
+  completion_tokens: number | null;
+  total_tokens: number | null;
+  estimated_cost_usd: number | null;
+}
+
+export interface TestGenerationRunSummary {
+  id: string;
+  project_id: string;
+  source_version_id: string;
+  version_number: number;
+  provider: string;
+  model: string;
+  status: "COMPLETED" | "FAILED";
+  provenance: "AI_GENERATED";
+  target_files: string[];
+  target_symbols: string[];
+  categories: string[];
+  max_tests: number;
+  behavioral_spec_present: boolean;
+  spec_sha256: string | null;
+  prompt_sha256: string;
+  prompt_injection_flags: string[];
+  summary: string;
+  usage: LLMUsage;
+  latency_ms: number;
+  retry_count: number;
+  finish_reason: string | null;
+  validation_summary: TestValidationSummary;
+  error_code: string | null;
+  error_message: string | null;
+  created_at: string;
+  completed_at: string | null;
+}
+
+export interface TestGenerationRunDetail extends TestGenerationRunSummary {
+  behavioral_spec: string;
+  imports: string[];
+  import_warnings: string[];
+  fixtures: string;
+  fixtures_valid: boolean;
+  fixtures_warnings: string[];
+  assembled_code: string;
+  approved_assembled_code: string;
+  approved_assembled_syntax_valid: boolean;
+  tests: GeneratedTestItem[];
+}
+
+export interface UpdateTestApprovalResponse {
+  test: GeneratedTestItem;
+  approved_count: number;
+  rejected_count: number;
+  pending_count: number;
+  approved_assembled_code: string;
+  approved_assembled_syntax_valid: boolean;
+}
